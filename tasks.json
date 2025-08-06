@@ -1,1 +1,14 @@
-[]
+[
+  {
+    "id": "c77f8bb2-df61-4ab9-bb82-fa92fa7a0fcd",
+    "task": "buy bananas",
+    "created_at": "2025-08-06T02:44:44.523209",
+    "completed": false
+  },
+  {
+    "id": "8c2a3e0e-e4c2-4f42-a618-23b2817cddee",
+    "task": "buy milk",
+    "created_at": "2025-08-06T02:45:01.473379",
+    "completed": false
+  }
+]

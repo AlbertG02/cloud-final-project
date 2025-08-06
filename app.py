@@ -1,10 +1,11 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, redirect, url_for, flash
 import json
 import os
 from datetime import datetime
 import uuid
 
 app = Flask(__name__)
+app.secret_key = 'your_secret_key'  # Needed for flash messages
 
 # File to store tasks
 TASKS_FILE = 'tasks.json'
@@ -27,35 +28,30 @@ def save_tasks(tasks):
 def web_home():
     """Web interface home page"""
     tasks = load_tasks()
-    return render_template('index.html', tasks=tasks, message="", message_type="")
+    return render_template('index.html', tasks=tasks)
 
 @app.route('/web/add', methods=['POST'])
 def web_add_task():
     """Web interface for adding tasks"""
     task_description = request.form.get('task', '').strip()
-    
     if not task_description:
-        tasks = load_tasks()
-        return render_template('index.html', tasks=tasks, message="Task description cannot be empty!", message_type="error")
-    
+        flash("Task description cannot be empty!", "error")
+        return redirect(url_for('web_home'))
     try:
         tasks = load_tasks()
-        
         new_task = {
             'id': str(uuid.uuid4()),
             'task': task_description,
             'created_at': datetime.now().isoformat(),
             'completed': False
         }
-        
         tasks.append(new_task)
         save_tasks(tasks)
-        
-        return render_template('index.html', tasks=tasks, message="Task added successfully!", message_type="success")
-        
+        flash("Task added successfully!", "success")
+        return redirect(url_for('web_home'))
     except Exception as e:
-        tasks = load_tasks()
-        return render_template('index.html', tasks=tasks, message=f"Failed to add task: {str(e)}", message_type="error")
+        flash(f"Failed to add task: {str(e)}", "error")
+        return redirect(url_for('web_home'))
 
 @app.route('/web/complete/<task_id>', methods=['POST'])
 def web_complete_task(task_id):
@@ -70,18 +66,20 @@ def web_complete_task(task_id):
                 break
         
         if task_index is None:
-            return render_template('index.html', tasks=tasks, message="Task not found!", message_type="error")
+            flash("Task not found!", "error")
+            return redirect(url_for('web_home'))
         
         # Mark task as completed
         tasks[task_index]['completed'] = True
         tasks[task_index]['completed_at'] = datetime.now().isoformat()
         save_tasks(tasks)
         
-        return render_template('index.html', tasks=tasks, message="Task completed successfully!", message_type="success")
+        flash("Task completed successfully!", "success")
+        return redirect(url_for('web_home'))
         
     except Exception as e:
-        tasks = load_tasks()
-        return render_template('index.html', tasks=tasks, message=f"Failed to complete task: {str(e)}", message_type="error")
+        flash(f"Failed to complete task: {str(e)}", "error")
+        return redirect(url_for('web_home'))
 
 @app.route('/web/delete/<task_id>', methods=['POST'])
 def web_delete_task(task_id):
@@ -96,16 +94,18 @@ def web_delete_task(task_id):
                 break
         
         if task_index is None:
-            return render_template('index.html', tasks=tasks, message="Task not found!", message_type="error")
+            flash("Task not found!", "error")
+            return redirect(url_for('web_home'))
         
         deleted_task = tasks.pop(task_index)
         save_tasks(tasks)
         
-        return render_template('index.html', tasks=tasks, message="Task deleted successfully!", message_type="success")
+        flash("Task deleted successfully!", "success")
+        return redirect(url_for('web_home'))
         
     except Exception as e:
-        tasks = load_tasks()
-        return render_template('index.html', tasks=tasks, message=f"Failed to delete task: {str(e)}", message_type="error")
+        flash(f"Failed to delete task: {str(e)}", "error")
+        return redirect(url_for('web_home'))
 
 @app.route('/web/clear-history', methods=['POST'])
 def web_clear_history():
@@ -117,11 +117,12 @@ def web_clear_history():
         active_tasks = [task for task in tasks if not task.get('completed', False)]
         save_tasks(active_tasks)
         
-        return render_template('index.html', tasks=active_tasks, message="History cleared successfully!", message_type="success")
+        flash("History cleared successfully!", "success")
+        return redirect(url_for('web_home'))
         
     except Exception as e:
-        tasks = load_tasks()
-        return render_template('index.html', tasks=tasks, message=f"Failed to clear history: {str(e)}", message_type="error")
+        flash(f"Failed to clear history: {str(e)}", "error")
+        return redirect(url_for('web_home'))
 
 @app.route('/add', methods=['POST'])
 def add_task():

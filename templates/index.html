@@ -199,16 +199,21 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📝 Task Logger</h1>
-            <p>Simple and elegant task management</p>
+            <h1>Task Logger</h1>
+            <p>Organize your tasks efficiently and never miss a deadline!</p>
         </div>
         
         <div class="content">
-            {% if message %}
-                <div class="{% if message_type == 'error' %}error-message{% else %}success-message{% endif %}">
+            <!-- Flashed messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}" style="margin-bottom: 20px;">
                     {{ message }}
-                </div>
-            {% endif %}
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
             
             <div class="add-task-form">
                 <h2>➕ Add New Task</h2>
