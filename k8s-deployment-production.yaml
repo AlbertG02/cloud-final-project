@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: task-logger
+  labels:
+    app: task-logger
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: task-logger
+  template:
+    metadata:
+      labels:
+        app: task-logger
+    spec:
+      containers:
+      - name: task-logger
+        image: task-logger:latest
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: tasks-storage
+          mountPath: /app/tasks.json
+          subPath: tasks.json
+      volumes:
+      - name: tasks-storage
+        persistentVolumeClaim:
+          claimName: task-logger-pvc
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: task-logger-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: task-logger-service
+  labels:
+    app: task-logger
+spec:
+  type: LoadBalancer
+  selector:
+    app: task-logger
+  ports:
+  - port: 80
+    targetPort: 8000
+    protocol: TCP 
