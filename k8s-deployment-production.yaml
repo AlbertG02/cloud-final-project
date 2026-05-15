@@ -19,6 +19,26 @@ spec:
         image: task-logger:latest
         ports:
         - containerPort: 8000
+        env:
+        - name: POSTGRES_HOST
+          value: postgres-service
+        - name: POSTGRES_PORT
+          value: "5432"
+        - name: POSTGRES_DB
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: postgres-db
+        - name: POSTGRES_USER
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: postgres-user
+        - name: POSTGRES_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: postgres-secret
+              key: postgres-password
         resources:
           requests:
             memory: "128Mi"
@@ -38,25 +58,6 @@ spec:
             port: 8000
           initialDelaySeconds: 5
           periodSeconds: 5
-        volumeMounts:
-        - name: tasks-storage
-          mountPath: /app/tasks.json
-          subPath: tasks.json
-      volumes:
-      - name: tasks-storage
-        persistentVolumeClaim:
-          claimName: task-logger-pvc
----
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: task-logger-pvc
-spec:
-  accessModes:
-    - ReadWriteOnce
-  resources:
-    requests:
-      storage: 1Gi
 ---
 apiVersion: v1
 kind: Service

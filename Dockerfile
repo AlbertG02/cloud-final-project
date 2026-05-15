@@ -12,7 +12,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app.py .
-COPY tasks.json .
 COPY templates/ templates/
 
 # Create a non-root user for security
